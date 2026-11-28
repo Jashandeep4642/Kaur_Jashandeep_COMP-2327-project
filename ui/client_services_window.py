@@ -8,13 +8,13 @@ from PySide6.QtWidgets import QTableWidgetItem
 from account.account_status import AccountStatus
 from account.bank_account import BankAccount
 from account.client import Client
-
+from ui.about_dialog import AboutDialog
 from ui.base.main_window import MainWindow
 from ui.client_transaction_dialog import ClientTransactionDialog
 
 
 class ClientServicesWindow(MainWindow):
-    """Displays client information and bank accounts."""
+    """Display client information and bank accounts."""
 
     def __init__(self) -> None:
         """Initialize the client services window."""
@@ -55,7 +55,7 @@ class ClientServicesWindow(MainWindow):
         ]
 
     def _reset_search_results(self) -> None:
-        """Clear search results and refocus the client number field."""
+        """Clear search results and focus the client number field."""
         self._name_label.clear()
         self._email_label.clear()
         self._search_error_label.clear()
@@ -131,3 +131,7 @@ class ClientServicesWindow(MainWindow):
         dialog = ClientTransactionDialog(account)
         if dialog.exec() == 0:
             self._account_table.item(row, 1).setText(f"${account.balance:,.2f}")
+
+    def _show_about(self) -> None:
+        """Open the application's About dialog."""
+        AboutDialog(self).exec()
