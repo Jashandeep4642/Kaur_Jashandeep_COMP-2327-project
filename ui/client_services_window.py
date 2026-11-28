@@ -8,7 +8,7 @@ from PySide6.QtWidgets import QTableWidgetItem
 from account.account_status import AccountStatus
 from account.bank_account import BankAccount
 from account.client import Client
-from ui.about_dialog import AboutDialog
+
 from ui.base.main_window import MainWindow
 from ui.client_transaction_dialog import ClientTransactionDialog
 
@@ -30,6 +30,7 @@ class ClientServicesWindow(MainWindow):
         self._account_table.cellDoubleClicked.connect(self._open_transaction)
         self._clear_action.triggered.connect(self._clear_window)
         self._exit_action.triggered.connect(self.close)
+        self._about_action.triggered.connect(self._show_about)
 
         self._clear_window()
 
