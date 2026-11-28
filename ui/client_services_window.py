@@ -1,10 +1,15 @@
 """Defines the ClientServicesWindow class."""
 
+from decimal import Decimal
+
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QTableWidgetItem
 
 from account.account_status import AccountStatus
+from account.bank_account import BankAccount
+from account.client import Client
 from ui.base.main_window import MainWindow
+from ui.client_transaction_dialog import ClientTransactionDialog
 
 
 class ClientServicesWindow(MainWindow):
@@ -15,11 +20,13 @@ class ClientServicesWindow(MainWindow):
         super().__init__()
         self.setWindowTitle("Yarrow-Mullein Bank :: Client Services")
         self.__clients = self.__load_client_data()
+        self.__accounts_by_number: dict[str, BankAccount] = {}
 
         self._client_number_line_edit.textChanged.connect(
             self._reset_search_results
         )
         self._search_button.clicked.connect(self._search_for_client)
+        self._account_table.cellDoubleClicked.connect(self._open_transaction)
         self._clear_action.triggered.connect(self._clear_window)
         self._exit_action.triggered.connect(self.close)
 
@@ -46,7 +53,7 @@ class ClientServicesWindow(MainWindow):
         ]
 
     def _reset_search_results(self) -> None:
-        """Clear the previous search results and focus the client number."""
+        """Clear search results and refocus the client number field."""
         self._name_label.clear()
         self._email_label.clear()
         self._search_error_label.clear()
@@ -63,7 +70,7 @@ class ClientServicesWindow(MainWindow):
             self._reset_search_results()
 
     def _search_for_client(self) -> None:
-        """Find the entered client number and display matching accounts."""
+        """Display the matching client and their accounts."""
         client_number_input = self._client_number_line_edit
         client_number_input.setFocus()
         client_number_input.selectAll()
@@ -71,23 +78,33 @@ class ClientServicesWindow(MainWindow):
 
         for number, first_name, last_name, email, accounts in self.__clients:
             if number == client_number:
+                owner = Client(int(number), f"{first_name} {last_name}", email)
                 self._search_button.setEnabled(False)
-                self._name_label.setText(f"{first_name} {last_name}")
-                self._email_label.setText(email)
-                self._display_accounts(accounts)
+                self._name_label.setText(owner.name)
+                self._email_label.setText(owner.email_address)
+                self._display_accounts(accounts, owner)
                 return
 
         self._search_error_label.setText("Client not found")
         self._search_error_label.show()
 
-    def _display_accounts(self, accounts: list) -> None:
+    def _display_accounts(self, accounts: list, owner: Client) -> None:
         """Populate the table with account numbers, balances, and statuses."""
         self._account_table.setRowCount(len(accounts))
 
         for row, (account_number, _, balance, status) in enumerate(accounts):
+            if account_number not in self.__accounts_by_number:
+                self.__accounts_by_number[account_number] = BankAccount(
+                    int(account_number),
+                    Decimal(balance),
+                    owner,
+                    AccountStatus(int(status)),
+                )
+
+            account = self.__accounts_by_number[account_number]
             account_item = QTableWidgetItem(account_number)
-            balance_item = QTableWidgetItem(f"${float(balance):,.2f}")
-            status_item = QTableWidgetItem(AccountStatus(int(status)).name)
+            balance_item = QTableWidgetItem(f"${account.balance:,.2f}")
+            status_item = QTableWidgetItem(account.status.name)
 
             account_item.setTextAlignment(
                 Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
@@ -100,3 +117,15 @@ class ClientServicesWindow(MainWindow):
             self._account_table.setItem(row, 0, account_item)
             self._account_table.setItem(row, 1, balance_item)
             self._account_table.setItem(row, 2, status_item)
+
+    def _open_transaction(self, row: int, _column: int) -> None:
+        """Open the transaction dialog for an active account."""
+        account_number = self._account_table.item(row, 0).text()
+        account = self.__accounts_by_number[account_number]
+
+        if account.status != AccountStatus.ACTIVE:
+            return
+
+        dialog = ClientTransactionDialog(account)
+        if dialog.exec() == 0:
+            self._account_table.item(row, 1).setText(f"${account.balance:,.2f}")
