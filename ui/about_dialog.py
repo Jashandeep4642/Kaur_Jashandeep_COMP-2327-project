@@ -17,7 +17,7 @@ class AboutDialog(QDialog):
         layout.addWidget(QLabel("Client Services · Version 1.0.0"))
         layout.addSpacing(12)
         layout.addWidget(QLabel("Jashandeep Kaur"))
-        layout.addWidget(QLabel("YOUR_COLLEGE_EMAIL"))
+        layout.addWidget(QLabel("jkaur183@rrc.ca"))
 
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok)
         buttons.accepted.connect(self.accept)
