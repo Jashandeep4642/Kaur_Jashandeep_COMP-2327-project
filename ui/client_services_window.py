@@ -8,6 +8,7 @@ from PySide6.QtWidgets import QTableWidgetItem
 from account.account_status import AccountStatus
 from account.bank_account import BankAccount
 from account.client import Client
+from ui.about_dialog import AboutDialog
 from ui.base.main_window import MainWindow
 from ui.client_transaction_dialog import ClientTransactionDialog
 
