@@ -1,17 +1,22 @@
-.. BankAccount Manager documentation master file, created by
-   sphinx-quickstart on Fri Dec 11 02:08:34 2026.
-   You can adapt this file completely to your liking, but it should at least
-   contain the root `toctree` directive.
 
-BankAccount Manager documentation
-=================================
+BankAccount Manager API Documentation
+=====================================
 
-Add your content using ``reStructuredText`` syntax. See the
-`reStructuredText <https://www.sphinx-doc.org/en/master/usage/restructuredtext/index.html>`_
-documentation for details.
+Welcome to the BankAccount Manager documentation.
 
+This documentation describes the packages, modules, classes,
+methods and inheritance relationships used in the BankAccount
+Manager application.
+
+The documentation is automatically generated from Python
+docstrings using Sphinx.
+
+Contents
+--------
 
 .. toctree::
-   :maxdepth: 2
-   :caption: Contents:
+   :maxdepth: 3
+   :caption: API Reference
+
+   api
 
